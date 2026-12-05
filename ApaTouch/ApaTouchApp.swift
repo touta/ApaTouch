@@ -56,7 +56,22 @@ struct ContentView: View {
                         Text(error).font(.footnote).foregroundStyle(.red)
                     }
                 }
-                Text("非公式の個人用ツール • カードへの書き込み・通信によるデータ送信なし")
+                Divider()
+                VStack(spacing: 10) {
+                    Text("Inspired by APA MUSEUM")
+                        .font(.subheadline.weight(.semibold))
+                    Text("アパホテルの理念と、アパミュージアムの体験展示に感銘を受けて制作したファンメイドアプリです。")
+                        .font(.footnote).multilineTextAlignment(.center)
+                    Link(destination: URL(string: "https://www.apahotel.com/museum/makuhari/")!) {
+                        Label("本物の体験はアパミュージアムへ", systemImage: "arrow.up.right.square")
+                            .font(.subheadline.weight(.medium))
+                    }
+                    .tint(.orange)
+                    Text("アパグループとは関係のない非公式アプリです。")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .multilineTextAlignment(.center)
+                Text("カードへの書き込み・カード情報の外部送信なし")
                     .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }.padding(28).frame(maxWidth: 480)
                 .frame(maxWidth: .infinity)
