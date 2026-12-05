@@ -26,3 +26,7 @@ Linux 上で Swift ソースの構文解析、plist / pbxproj 構文および ZI
 - https://developer.apple.com/documentation/corenfc/nfctagreadersession
 - https://developer.apple.com/documentation/corenfc/nfctag-swift.enum/isavailable
 - https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.nfc.readersession.felica.systemcodes
+
+
+## 合成音声 v2
+既定音源は独自のフォルマント合成による短いWAVです。500Hz付近から465Hz付近への下降、子音の短い破裂、減衰を再現する試作です。CM音源そのものは同梱していません。既存のカスタム音源がある場合は優先され、「合成音声に戻す」で新しい既定音源を選べます。WAVが再生できない場合のみTTSにフォールバックします。

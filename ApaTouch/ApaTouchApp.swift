@@ -42,7 +42,7 @@ struct ContentView: View {
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Divider()
                 VStack(spacing: 12) {
-                    Text(reader.customAudio ? "音源: 取り込んだファイル" : "音源: 日本語の合成音声")
+                    Text(reader.customAudio ? "音源: 取り込んだファイル" : "音源: サウンドロゴ風の合成音声")
                         .font(.subheadline).foregroundStyle(.secondary)
                     Button("音を試す", systemImage: "speaker.wave.2") { reader.preview() }
                         .buttonStyle(.bordered)
@@ -89,6 +89,7 @@ final class TouchReader: NSObject, ObservableObject, NFCTagReaderSessionDelegate
     private var fallbackID: Data?
     private var fallbackTime: TimeInterval = 0
     private var player: AVAudioPlayer?
+    private var syntheticPlayer: AVAudioPlayer?
     private let speech = AVSpeechSynthesizer()
     private let defaults = UserDefaults.standard
     private let fileKey = "customAudioFilename"
@@ -99,6 +100,11 @@ final class TouchReader: NSObject, ObservableObject, NFCTagReaderSessionDelegate
 
     override init() {
         super.init()
+        if let url = Bundle.main.url(forResource: "apa_synthetic", withExtension: "wav"),
+           let audio = try? AVAudioPlayer(contentsOf: url) {
+            syntheticPlayer = audio
+            audio.prepareToPlay()
+        }
         if let name = defaults.string(forKey: fileKey),
            let audio = try? AVAudioPlayer(contentsOf: directory.appendingPathComponent(name)) {
             player = audio
@@ -259,16 +265,21 @@ final class TouchReader: NSObject, ObservableObject, NFCTagReaderSessionDelegate
             try audio.setActive(true)
         } catch { audioError = error.localizedDescription }
         speech.stopSpeaking(at: .immediate)
+        syntheticPlayer?.stop()
         if let player {
             player.stop()
             player.currentTime = 0
             if player.play() { return }
             audioError = "音源を再生できないため合成音声を使用します。"
         }
+        if let syntheticPlayer {
+            syntheticPlayer.currentTime = 0
+            if syntheticPlayer.play() { return }
+        }
         let utterance = AVSpeechUtterance(string: "アパァー！")
         utterance.voice = AVSpeechSynthesisVoice(language: "ja-JP")
         utterance.rate = 0.38
-        utterance.pitchMultiplier = 1.15
+        utterance.pitchMultiplier = 1.7
         speech.speak(utterance)
     }
 
@@ -285,6 +296,7 @@ final class TouchReader: NSObject, ObservableObject, NFCTagReaderSessionDelegate
             let candidate = try AVAudioPlayer(contentsOf: destination)
             candidate.prepareToPlay()
             player?.stop()
+            syntheticPlayer?.stop()
             speech.stopSpeaking(at: .immediate)
             player = candidate
             defaults.set(name, forKey: fileKey)
@@ -299,6 +311,7 @@ final class TouchReader: NSObject, ObservableObject, NFCTagReaderSessionDelegate
 
     func resetAudio() {
         player?.stop()
+        syntheticPlayer?.stop()
         player = nil
         if let name = defaults.string(forKey: fileKey) {
             try? FileManager.default.removeItem(at: directory.appendingPathComponent(name))
