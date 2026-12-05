@@ -2,6 +2,8 @@
 
 NFCカードをiPhoneにかざすとAPA♪する、非公式のファンメイドアプリです。
 
+Co-authored-by: ChatGPT (GPT-6.2)
+
 **[動作動画（YouTube Shorts）](https://youtube.com/shorts/aa6aSeh-Dmw)**
 
 ## Inspired by APA MUSEUM
