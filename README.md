@@ -1,42 +1,75 @@
 # ApaTouch
-非公式のファンメイド NFC 効果音プレイヤー。iOS 17+、外部依存なし。
 
-## 制作のきっかけ / Inspired by APA MUSEUM
+NFCカードをiPhoneにかざすとAPA♪する、非公式のファンメイドアプリです。
 
-アパホテルの理念と、それを伝えるアパミュージアムの展示の完成度に感銘を受けたことが、本プロジェクトのきっかけです。特に、カードをかざすと音が鳴る体験が印象に残り、その楽しさを手元の iPhone でも味わえるよう制作しました。
+**[動作動画（YouTube Shorts）](https://youtube.com/shorts/aa6aSeh-Dmw)**
 
-このアプリは、実際のミュージアムでの体験に代わるものではありません。ぜひ現地でも、アパホテルの歴史や工夫、体験型展示をお楽しみください。
+## Inspired by APA MUSEUM
 
-**[APA MUSEUM 公式サイト](https://www.apahotel.com/museum/makuhari/)**（アパホテル＆リゾート〈東京ベイ幕張〉）
+アパホテルの理念と、それを伝えるアパミュージアムの展示の完成度に感銘を受けたことが、本プロジェクトのきっかけです。
 
-本プロジェクトはアパホテル株式会社およびアパグループとは関係のない、非公式の個人制作アプリです。公式の承認・協賛を受けたものではなく、公式ロゴ・CMの録音音源は同梱していません。
+特に、カードをかざすだけで音が鳴る体験型展示が印象に残り、その楽しさを手元のiPhoneでも味わえないかとChatGPTに相談してみたところ、なんかできました。
 
-## 実機起動
-1. ApaTouch.xcodeproj を Xcode で開く。
-2. ApaTouch ターゲットの Signing & Capabilities で自分の Team と一意な Bundle Identifier を設定。Near Field Communication Tag Reading が利用できるプロビジョニングを用意する。
-3. NFC 対応 iPhone を選択して Run。
-4. 音を試す → カード待ち受け開始 → iPhone の上端にカードを1枚ずつかざす。
-5. カードを離して再タッチ。同一セッションで繰り返し検知する。iOS のシートをキャンセルするか、時間切れになると待ち受け終了。再度開始ボタンを押す。
+本物の体験はぜひ [APA MUSEUM](https://www.apahotel.com/museum/makuhari/) で！
 
-## 音源
-初期状態は独自のフォルマント合成による短い WAV を再生する（公式音源ではない）。WAV が再生できない場合は AVSpeechSynthesizer による「アパァー！」へフォールバックする。ファイル選択で自分で用意した MP3/M4A/WAV 等を取り込むと、以後 AVAudioPlayer で再生する。音源はアプリ内にコピーし、再起動後も使える。公式の録音音源は同梱していない。取り込む音源の利用・再配布に必要な権利は利用者自身で確認すること。消音スイッチに関係なくメディア音量で再生する。
+## 開発経緯
 
-## NFC
-- NFCTagReaderSession: ISO 14443 / ISO 18092 / ISO 15693。
-- FeliCa system codes は 0003 (Suica等)、FE00 (Edy等)、88B4 (Lite-S)、12FC (NFC Forum Type 3) と一部地域交通IC。
-- ISO 7816 AID は NFC Forum NDEF application (D2760000850101)。すべての ISO 7816 タグが検知できるわけではない。
-- 検知イベントで音を再生し、接続後に isAvailable を確認してタグ離脱後 restartPolling。接続エラー時は再ポーリングし、同じ識別子の短時間の連打を抑制する。接続エラー時の素早い再タッチは抑制される場合がある。
-- カード内容の読み取りや書き込みは行わない。連打抑制用の識別子はメモリのみで保持し、カード番号や ID を画面・ファイル・ネットワークへ出力しない。
-- Core NFC の制限により、システムの読み取りシート、約60秒のセッション制限、カード規格の制約がある。MIFARE Classic 等や決済カードは非対応の場合あり。APA MUSEUM CARD およびホテルのカードキーの規格と動作は未確認。
+本アプリはChatGPTとの対話を通じて制作しました。実装や音源生成の詳細は以下をご覧ください。
 
-## 検証状況
-Linux 上で Swift ソースの構文解析、plist / pbxproj 構文および ZIP の整合性を確認。Xcode / iOS SDK での型チェック、署名・ビルド、実機 NFC、音声再生の検証は未実施。
+- [Qiita：NFCカードをタッチするとAPA♪するアプリが気付いたらできてた](https://qiita.com/touta/items/78047d5dfb46bca27748)
+- [ChatGPTとの開発会話ログ](https://chatgpt.com/share/6b141d41-213c-83ee-8af1-ab20913427ed)
+- [音源解析とフォルマント合成の技術解説](https://chatgpt.com/s/t_6b143f8cbcec81918e203cf82c59ae95)
 
-## 参考
-- https://developer.apple.com/documentation/corenfc/nfctagreadersession
-- https://developer.apple.com/documentation/corenfc/nfctag-swift.enum/isavailable
-- https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.nfc.readersession.felica.systemcodes
+## ビルド・使い方
 
+`ApaTouch.xcodeproj` をXcodeで開き、SigningのTeamを自身のDeveloper Accountに設定して、iPhone実機でビルド・実行してください。
 
-## 合成音声 v2
-既定音源は独自のフォルマント合成による短いWAVです。500Hz付近から465Hz付近への下降、子音の短い破裂、減衰を再現する試作です。CM音源そのものは同梱していません。既存のカスタム音源がある場合は優先され、「合成音声に戻す」で新しい既定音源を選べます。WAVが再生できない場合のみTTSにフォールバックします。
+「カード待ち受け開始」を押し、iPhoneの上端にNFCカードをかざすと音が鳴ります。
+
+- iOS 17以降
+- Xcode 26以降を想定
+- 外部ライブラリ不要
+
+## 技術的な話
+
+- Swift / SwiftUI / Core NFC / AVFoundation
+- `NFCTagReaderSession` でISO 14443・ISO 18092（FeliCa）・ISO 15693をポーリングし、`didDetect` で音声を再生。
+- タグの離脱を確認して `restartPolling()` で待ち受けを再開。
+- カードへの書き込みやメモリ内容の読み出しは行いません。重複検知の抑制に用いる識別子はメモリ上のみで扱い、保存・外部送信しません。
+
+### NFCの制約
+
+Core NFCの仕様により、読み取り時にはシステムのシートが表示され、セッションは約60秒で終了します。すべてのNFCカードを検知できるわけではありません。
+
+Suicaでは動作を確認していますが、APA MUSEUMのカードはMIFARE Classic EV1（MF1S50）であり、Core NFCのサポート対象外のため反応しません。ホテルのカードキーについては規格・動作未確認です。
+
+参考：[WWDC19 — Core NFC Enhancements](https://developer.apple.com/videos/play/wwdc2019/715/)
+
+### 音声合成
+
+既定の効果音は、基本周波数や振幅包絡を制御し、フォルマント特性に応じて22個の倍音を加算合成したものです。破裂音、ビブラート、簡易的な残響も加えています。元のCMの録音波形は合成に使用していません。
+
+生成スクリプト `tools/generate_audio.py` はPython・NumPy・SciPyで動作します。元のCM音源は不要です。
+
+```sh
+python3 -m pip install numpy scipy
+python3 tools/generate_audio.py ApaTouch/apa_synthetic.wav
+```
+
+アプリ内で任意の音源（MP3・M4A・WAV等）を取り込むこともできます。既定のWAVを再生できない場合は `AVSpeechSynthesizer` にフォールバックします。取り込む音源の利用に必要な権利は利用者自身で確認してください。
+
+## License
+
+[MIT No Attribution License (MIT-0)](LICENSE.md)
+
+なお、第三者の著作物や商標等に関する権利は、この許諾には含みません。
+
+アパホテルとは関係のない非公式のファンメイドアプリです。公式ロゴや公式の録音音源は同梱していません。
+
+⸻
+
+Even Better!
+
+さらによりよく
+
+— APA MUSEUMにて
