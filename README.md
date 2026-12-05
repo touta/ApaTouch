@@ -1,0 +1,28 @@
+# ApaTouch
+非公式の個人用 NFC 効果音プレイヤー。iOS 17+、外部依存なし。
+
+## 実機起動
+1. ApaTouch.xcodeproj を Xcode で開く。
+2. ApaTouch ターゲットの Signing & Capabilities で自分の Team と一意な Bundle Identifier を設定。Near Field Communication Tag Reading が利用できるプロビジョニングを用意する。
+3. NFC 対応 iPhone を選択して Run。
+4. 音を試す → カード待ち受け開始 → iPhone の上端にカードを1枚ずつかざす。
+5. カードを離して再タッチ。同一セッションで繰り返し検知する。iOS のシートをキャンセルするか、時間切れになると待ち受け終了。再度開始ボタンを押す。
+
+## 音源
+初期状態は AVSpeechSynthesizer による「アパァー！」（オリジナル音声ではない）。ファイル選択で自分で用意した MP3/M4A/WAV 等を取り込むと、以後 AVAudioPlayer で再生する。音源はアプリ内にコピーし、再起動後も使える。オリジナルの音源は同梱していない。消音スイッチに関係なくメディア音量で再生する。
+
+## NFC
+- NFCTagReaderSession: ISO 14443 / ISO 18092 / ISO 15693。
+- FeliCa system codes は 0003 (Suica等)、FE00 (Edy等)、88B4 (Lite-S)、12FC (NFC Forum Type 3) と一部地域交通IC。
+- ISO 7816 AID は NFC Forum NDEF application (D2760000850101)。すべての ISO 7816 タグが検知できるわけではない。
+- 検知イベントで音を再生し、接続後に isAvailable を確認してタグ離脱後 restartPolling。接続エラー時は再ポーリングし、同じ識別子の短時間の連打を抑制する。接続エラー時の素早い再タッチは抑制される場合がある。
+- カード内容の読み取りや書き込みは行わない。連打抑制用の識別子はメモリのみで保持し、カード番号や ID を画面・ファイル・ネットワークへ出力しない。
+- Core NFC の制限により、システムの読み取りシート、約60秒のセッション制限、カード規格の制約がある。MIFARE Classic 等や決済カードは非対応の場合あり。APA MUSEUM CARD およびホテルのカードキーの規格と動作は未確認。
+
+## 検証状況
+Linux 上で Swift ソースの構文解析、plist / pbxproj 構文および ZIP の整合性を確認。Xcode / iOS SDK での型チェック、署名・ビルド、実機 NFC、音声再生の検証は未実施。
+
+## 参考
+- https://developer.apple.com/documentation/corenfc/nfctagreadersession
+- https://developer.apple.com/documentation/corenfc/nfctag-swift.enum/isavailable
+- https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.nfc.readersession.felica.systemcodes
